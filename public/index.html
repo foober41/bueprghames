@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Bupert Games</title>
+  <link rel="stylesheet" href="/style.css" />
+  <script src="/baremux/index.js" defer></script>
+  <script src="/uv/uv.bundle.js" defer></script>
+  <script src="/uv/uv.config.js" defer></script>
+  <script src="/app.js" defer></script>
+</head>
+<body data-theme="midnight">
+  <canvas id="stars"></canvas>
+  <div class="nebula"></div>
+
+  <!-- Home screen -->
+  <div id="home">
+    <header class="topbar">
+      <div class="brand"><span class="planet"></span>Bupert Games</div>
+      <button class="icon-btn" id="settingsBtn" title="Settings" aria-label="Settings">
+        <svg viewBox="0 0 24 24"><path d="M12 15.5A3.5 3.5 0 1 0 12 8.5a3.5 3.5 0 0 0 0 7Zm7.43-2.53c.04-.32.07-.64.07-.97s-.03-.66-.07-.98l2.11-1.65a.5.5 0 0 0 .12-.64l-2-3.46a.5.5 0 0 0-.61-.22l-2.49 1a7.3 7.3 0 0 0-1.69-.98l-.38-2.65A.49.49 0 0 0 14 2h-4a.49.49 0 0 0-.49.42l-.38 2.65c-.61.25-1.17.58-1.69.98l-2.49-1a.5.5 0 0 0-.61.22l-2 3.46a.5.5 0 0 0 .12.64l2.11 1.65c-.04.32-.07.65-.07.98s.03.65.07.97l-2.11 1.65a.5.5 0 0 0-.12.64l2 3.46c.12.22.39.3.61.22l2.49-1c.52.4 1.08.73 1.69.98l.38 2.65c.04.24.25.42.49.42h4c.24 0 .45-.18.49-.42l.38-2.65c.61-.25 1.17-.58 1.69-.98l2.49 1c.22.08.49 0 .61-.22l2-3.46a.5.5 0 0 0-.12-.64l-2.11-1.65Z"/></svg>
+      </button>
+    </header>
+
+    <main class="center">
+      <div class="clock">
+        <div id="time">--:--</div>
+        <div id="date"></div>
+      </div>
+
+      <form id="form" class="search">
+        <svg class="search-icon" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5Zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14Z"/></svg>
+        <input id="address" type="text" placeholder="Search the galaxy or enter a URL" autocomplete="off" autofocus />
+        <button type="submit" class="go" aria-label="Go">
+          <svg viewBox="0 0 24 24"><path d="M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z"/></svg>
+        </button>
+      </form>
+      <p id="error" class="error"></p>
+
+      <nav class="shortcuts" id="shortcuts"></nav>
+    </main>
+
+    <footer class="foot">Powered by Ultraviolet</footer>
+  </div>
+
+  <!-- Browser view -->
+  <div id="browser" hidden>
+    <div class="toolbar">
+      <button class="icon-btn" id="homeBtn" title="Home"><svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg></button>
+      <button class="icon-btn" id="backBtn" title="Back"><svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg></button>
+      <button class="icon-btn" id="fwdBtn" title="Forward"><svg viewBox="0 0 24 24"><path d="M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z"/></svg></button>
+      <button class="icon-btn" id="reloadBtn" title="Reload"><svg viewBox="0 0 24 24"><path d="M17.65 6.35A7.96 7.96 0 0 0 12 4a8 8 0 1 0 7.73 10h-2.08A6 6 0 1 1 12 6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg></button>
+      <form id="barForm" class="bar">
+        <input id="barInput" type="text" autocomplete="off" />
+      </form>
+      <span id="barTime" class="bar-time"></span>
+      <button class="icon-btn" id="fullBtn" title="Fullscreen"><svg viewBox="0 0 24 24"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg></button>
+      <button class="icon-btn" id="settingsBtn2" title="Settings"><svg viewBox="0 0 24 24"><path d="M12 15.5A3.5 3.5 0 1 0 12 8.5a3.5 3.5 0 0 0 0 7Zm7.43-2.53c.04-.32.07-.64.07-.97s-.03-.66-.07-.98l2.11-1.65a.5.5 0 0 0 .12-.64l-2-3.46a.5.5 0 0 0-.61-.22l-2.49 1a7.3 7.3 0 0 0-1.69-.98l-.38-2.65A.49.49 0 0 0 14 2h-4a.49.49 0 0 0-.49.42l-.38 2.65c-.61.25-1.17.58-1.69.98l-2.49-1a.5.5 0 0 0-.61.22l-2 3.46a.5.5 0 0 0 .12.64l2.11 1.65c-.04.32-.07.65-.07.98s.03.65.07.97l-2.11 1.65a.5.5 0 0 0-.12.64l2 3.46c.12.22.39.3.61.22l2.49-1c.52.4 1.08.73 1.69.98l.38 2.65c.04.24.25.42.49.42h4c.24 0 .45-.18.49-.42l.38-2.65c.61-.25 1.17-.58 1.69-.98l2.49 1c.22.08.49 0 .61-.22l2-3.46a.5.5 0 0 0-.12-.64l-2.11-1.65Z"/></svg></button>
+    </div>
+    <div class="loading" id="loading"></div>
+    <div class="frame-wrap">
+      <iframe id="frame" title="Proxied page"></iframe>
+      <div id="loader" class="loader" hidden>
+        <div class="orbit"><span class="moon"></span><span class="core"></span></div>
+        <p class="load-text">Loading<span class="dots"><i>.</i><i>.</i><i>.</i></span></p>
+        <p id="loadHost" class="load-host"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings panel -->
+  <div id="overlay" class="overlay" hidden></div>
+  <aside id="settings" class="settings" aria-hidden="true">
+    <div class="settings-head">
+      <h2>Settings</h2>
+      <button class="icon-btn" id="closeSettings" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></button>
+    </div>
+
+    <section>
+      <h3>Theme</h3>
+      <div class="themes" id="themes"></div>
+    </section>
+
+    <section>
+      <h3>Search engine</h3>
+      <select id="engine">
+        <option value="https://duckduckgo.com/?q=%s">DuckDuckGo</option>
+        <option value="https://www.google.com/search?q=%s">Google</option>
+        <option value="https://www.bing.com/search?q=%s">Bing</option>
+        <option value="https://search.brave.com/search?q=%s">Brave</option>
+      </select>
+    </section>
+
+    <section>
+      <h3>Clock</h3>
+      <label class="toggle"><input type="checkbox" id="clock24" /><span></span>24-hour time</label>
+      <label class="toggle"><input type="checkbox" id="showSeconds" /><span></span>Show seconds</label>
+    </section>
+
+    <section>
+      <h3>Background</h3>
+      <label class="toggle"><input type="checkbox" id="animate" checked /><span></span>Animated stars</label>
+      <label class="toggle"><input type="checkbox" id="shooting" checked /><span></span>Shooting stars</label>
+    </section>
+  </aside>
+</body>
+</html>
