@@ -19,12 +19,12 @@ function sign(value) {
   return createHmac("sha256", secret).update(value).digest("base64url");
 }
 
-function makeToken() {
+export function makeToken() {
   const expires = String(Date.now() + MAX_AGE * 1000);
   return expires + "." + sign(expires);
 }
 
-function validToken(token) {
+export function validToken(token) {
   if (!token) return false;
   const [expires, sig] = token.split(".");
   if (!expires || !sig || Number(expires) < Date.now()) return false;

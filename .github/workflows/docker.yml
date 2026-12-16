@@ -10,7 +10,38 @@ permissions:
   packages: write
 
 jobs:
+  test:
+    runs-on: ubuntu-latest
+    env:
+      PASSWORD: ci-test-password
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install
+      - name: Smoke test
+        run: |
+          npm start & sleep 4
+          B=http://localhost:8080
+          code() { curl -s -o /dev/null -w "%{http_code}" "$@"; }
+          test "$(code $B/login)" = 200
+          test "$(code $B/)" = 302
+          test "$(code $B/wisp-token)" = 401
+          curl -sf $B/uv/uv.config.js | grep -q 'uv\$config'
+          curl -sf $B/uv/uv.bundle.js > /dev/null
+          curl -sf $B/baremux/index.js > /dev/null
+          curl -sf $B/epoxy/index.mjs > /dev/null
+          curl -sf $B/sw.js | grep -q UVServiceWorker
+          curl -s -c jar -d "password=$PASSWORD" $B/login > /dev/null
+          grep -q bupert_session jar
+          test "$(code -b jar $B/)" = 200
+          curl -sf -b jar $B/wisp-token | grep -q token
+          curl -sI $B/uv/uv.config.js | grep -qi "cache-control: no-store"
+          echo "All checks passed"
+
   build:
+    needs: test
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

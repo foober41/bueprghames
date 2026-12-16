@@ -93,8 +93,19 @@ shortcuts.forEach((s) => {
 });
 
 /* ---------- Proxy ---------- */
-const wispUrl = (location.protocol === "https:" ? "wss" : "ws") + "://" + location.host + "/wisp/";
-const connection = new BareMux.BareMuxConnection("/baremux/worker.js");
+const wispBase = (location.protocol === "https:" ? "wss" : "ws") + "://" + location.host + "/wisp/";
+async function wispUrl() {
+  try {
+    const r = await fetch("/wisp-token", { cache: "no-store", credentials: "same-origin" });
+    if (r.status === 401) { location.href = "/login"; throw new Error("Please log in again."); }
+    const { token } = await r.json();
+    return wispBase + "?t=" + encodeURIComponent(token);
+  } catch (e) {
+    if (e.message === "Please log in again.") throw e;
+    return wispBase;
+  }
+}
+const connection = typeof BareMux !== "undefined" ? new BareMux.BareMuxConnection("/baremux/worker.js") : null;
 const frame = $("frame");
 
 async function registerSW() {
@@ -116,13 +127,15 @@ function toUrl(input) {
 
 async function go(input) {
   $("error").textContent = "";
+  if (typeof __uv$config === "undefined" || typeof BareMux === "undefined") {
+    $("error").textContent = "Proxy files didn't load. Press Ctrl+F5 to refresh.";
+    return;
+  }
   input = input.trim();
   if (!input) return;
   try {
     await registerSW();
-    if ((await connection.getTransport()) !== "/epoxy/index.mjs") {
-      await connection.setTransport("/epoxy/index.mjs", [{ wisp: wispUrl }]);
-    }
+    await connection.setTransport("/epoxy/index.mjs", [{ wisp: await wispUrl() }]);
     const url = toUrl(input);
     $("barInput").value = url;
     showLoader(url);
