@@ -226,3 +226,9 @@ select option { background: #15122e; }
   .bar-time, #fwdBtn { display: none; }
   .shortcuts { gap: 10px; }
 }
+
+.logout {
+  display: block; text-align: center; padding: 11px; border-radius: 10px; text-decoration: none;
+  color: #ff8a98; border: 1px solid rgba(255, 120, 140, .35); background: rgba(255, 120, 140, .08); transition: .2s;
+}
+.logout:hover { background: rgba(255, 120, 140, .18); }

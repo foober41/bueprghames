@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Bupert Games</title>
+  <link rel="stylesheet" href="/login-assets/login.css" />
+</head>
+<body>
+  <canvas id="stars"></canvas>
+  <form class="card" method="POST" action="/login">
+    <div class="planet"></div>
+    <h1>Bupert Games</h1>
+    <p class="sub">Enter the password to continue</p>
+    <div class="field">
+      <svg viewBox="0 0 24 24"><path d="M18 8h-1V6A5 5 0 0 0 7 6v2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2Zm-6 9a2 2 0 1 1 0-4 2 2 0 0 1 0 4Zm3.1-9H8.9V6a3.1 3.1 0 0 1 6.2 0v2Z"/></svg>
+      <input type="password" name="password" placeholder="Password" autocomplete="current-password" autofocus required />
+      <button type="button" class="eye" id="eye" aria-label="Show password">
+        <svg viewBox="0 0 24 24"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5ZM12 17a5 5 0 1 1 0-10 5 5 0 0 1 0 10Zm0-8a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z"/></svg>
+      </button>
+    </div>
+    <p id="error" class="error"></p>
+    <button type="submit" class="enter">Enter</button>
+  </form>
+  <script>
+    const err = new URLSearchParams(location.search).get("error");
+    document.getElementById("error").textContent =
+      err === "wrong" ? "Wrong password. Try again." :
+      err === "wait" ? "Too many tries. Wait 10 minutes." : "";
+    if (err) document.querySelector(".card").classList.add("shake");
+
+    const input = document.querySelector("input");
+    document.getElementById("eye").onclick = () => {
+      input.type = input.type === "password" ? "text" : "password";
+      input.focus();
+    };
+
+    const c = document.getElementById("stars"), x = c.getContext("2d");
+    let s = [];
+    function size() {
+      c.width = innerWidth; c.height = innerHeight;
+      s = Array.from({ length: (innerWidth * innerHeight) / 2500 | 0 }, () => ({
+        x: Math.random() * c.width, y: Math.random() * c.height,
+        r: Math.random() * 1.2 + .2, a: Math.random() * 6, v: Math.random() * .02 + .004
+      }));
+    }
+    size(); addEventListener("resize", size);
+    (function draw() {
+      x.clearRect(0, 0, c.width, c.height);
+      for (const p of s) {
+        p.a += p.v; p.x -= p.r * .15; if (p.x < 0) p.x = c.width;
+        x.fillStyle = `rgba(255,255,255,${.3 + Math.abs(Math.sin(p.a)) * .7})`;
+        x.beginPath(); x.arc(p.x, p.y, p.r, 0, 7); x.fill();
+      }
+      requestAnimationFrame(draw);
+    })();
+  </script>
+</body>
+</html>
